@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APARD Capital — Simulador de Renda Fixa</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dark-green: #1D3828;
+    --mid-green: #355E3B;
+    --sage: #638968;
+    --gold: #C8B560;
+    --cream: #EEEAD6;
+    --white: #FFFFFF;
+    --gold-light: rgba(200, 181, 96, 0.15);
+    --gold-border: rgba(200, 181, 96, 0.4);
+    --green-glass: rgba(29, 56, 40, 0.85);
+    --shadow: 0 8px 32px rgba(0,0,0,0.25);
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background-color: #0e1f14;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(53, 94, 59, 0.35) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 100%, rgba(29, 56, 40, 0.5) 0%, transparent 55%),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23355E3B' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    min-height: 100vh;
+    color: var(--cream);
+    padding: 0 0 60px 0;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, var(--dark-green) 0%, #142a1c 100%);
+    border-bottom: 2px solid var(--gold-border);
+    padding: 22px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  /* SVG logo inline — reprodução vetorial baseada na identidade visual APARD */
+  .logo-svg {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+  }
+
+  .logo-text h1 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--cream);
+    line-height: 1;
+  }
+  .logo-text p {
+    font-size: 0.65rem;
+    font-weight: 400;
+    color: var(--gold);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  .header-badge {
+    background: var(--gold-light);
+    border: 1px solid var(--gold-border);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  /* ── HERO TITLE ── */
+  .hero {
+    text-align: center;
+    padding: 48px 20px 32px;
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, transparent, var(--gold));
+  }
+  .hero-label {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h2 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 800;
+    color: var(--cream);
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+  }
+  .hero h2 span { color: var(--gold); }
+  .hero p {
+    margin-top: 12px;
+    color: var(--sage);
+    font-size: 0.85rem;
+    font-weight: 400;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* ── CONTAINER ── */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--green-glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(99, 137, 104, 0.25);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    transition: border-color 0.3s;
+  }
+  .card:hover { border-color: rgba(200, 181, 96, 0.3); }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(200, 181, 96, 0.2);
+  }
+  .card-title::before {
+    content: '◆';
+    font-size: 0.6rem;
+    color: var(--gold);
+  }
+
+  /* ── GRID INPUTS ── */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  @media (max-width: 768px) {
+    .grid-2, .grid-4, .grid-3 { grid-template-columns: 1fr 1fr; }
+    .header { padding: 16px 20px; }
+    .card { padding: 20px 18px; }
+  }
+  @media (max-width: 480px) {
+    .grid-4 { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ── FIELD ── */
+  .field label {
+    display: block;
+    font-size: 0.67rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--sage);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .input-prefix {
+    position: absolute;
+    left: 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--gold);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .input-suffix {
+    position: absolute;
+    right: 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--sage);
+    pointer-events: none;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    background: rgba(29, 56, 40, 0.7);
+    border: 1.5px solid rgba(200, 181, 96, 0.4);
+    border-radius: 8px;
+    padding: 11px 36px 11px 32px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--gold);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input[type="number"]:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(200,181,96,0.15);
+  }
+
+  /* ── HINT TEXT ── */
+  .hint {
+    font-size: 0.6rem;
+    color: var(--sage);
+    margin-top: 5px;
+    font-style: italic;
+  }
+
+  /* ── PRODUCT CONFIG TABLE ── */
+  .product-grid {
+    display: grid;
+    grid-template-columns: 1.8fr repeat(6, 1fr);
+    gap: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(99, 137, 104, 0.2);
+  }
+  @media (max-width: 900px) {
+    .product-grid { grid-template-columns: 1fr; }
+    .product-grid .ph { display: none; }
+    .product-row { grid-template-columns: 1fr 1fr 1fr; }
+  }
+
+  .product-grid .pg-header {
+    background: rgba(29, 56, 40, 0.9);
+    padding: 10px 14px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sage);
+    border-bottom: 1px solid rgba(99, 137, 104, 0.2);
+    display: flex;
+    align-items: center;
+  }
+  .product-grid .pg-header.gold-accent { color: var(--gold); }
+
+  .product-grid .pg-row-label {
+    background: rgba(53, 94, 59, 0.25);
+    padding: 12px 14px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--cream);
+    border-bottom: 1px solid rgba(99, 137, 104, 0.1);
+    display: flex;
+    align-items: center;
+  }
+  .product-grid .pg-row-label.last { border-bottom: none; }
+
+  .product-grid .pg-cell {
+    padding: 10px 12px;
+    background: rgba(29, 56, 40, 0.4);
+    border-bottom: 1px solid rgba(99, 137, 104, 0.1);
+    border-left: 1px solid rgba(99, 137, 104, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--cream);
+  }
+  .product-grid .pg-cell.last { border-bottom: none; }
+  .product-grid .pg-cell.editable {
+    padding: 6px 8px;
+    background: rgba(200,181,96,0.08);
+  }
+  .product-grid .pg-cell.auto-val { color: var(--sage); font-size: 0.72rem; }
+
+  .pg-input {
+    width: 100%;
+    background: rgba(29, 56, 40, 0.8);
+    border: 1.5px solid rgba(200, 181, 96, 0.5);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--gold);
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+  }
+  .pg-input::-webkit-outer-spin-button,
+  .pg-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .pg-input:focus { border-color: var(--gold); }
+
+  /* ── RESULTS ── */
+  .results-section { margin-top: 8px; }
+
+  .results-header-row {
+    display: grid;
+    grid-template-columns: 1.8fr repeat(6, 1fr);
+    gap: 0;
+    margin-bottom: 2px;
+  }
+  @media (max-width: 900px) {
+    .results-header-row { grid-template-columns: 1.4fr repeat(6, 1fr); }
+  }
+
+  .rh-cell {
+    background: var(--dark-green);
+    border: 1px solid rgba(99, 137, 104, 0.2);
+    padding: 10px 6px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sage);
+    text-align: center;
+  }
+  .rh-cell:first-child { text-align: left; padding-left: 14px; border-radius: 10px 0 0 0; }
+  .rh-cell:last-child { border-radius: 0 10px 0 0; }
+  .rh-cell.gold { color: var(--gold); }
+
+  .result-row {
+    display: grid;
+    grid-template-columns: 1.8fr repeat(6, 1fr);
+    gap: 0;
+    margin-bottom: 2px;
+    transition: all 0.3s;
+  }
+  .result-row:hover .rc-label { background: rgba(53, 94, 59, 0.5); }
+  .result-row:hover .rc-val { background: rgba(29, 56, 40, 0.7); }
+
+  .rc-label {
+    background: rgba(53, 94, 59, 0.3);
+    border: 1px solid rgba(99, 137, 104, 0.15);
+    padding: 13px 14px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--cream);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s;
+  }
+  .rc-label .yr-badge {
+    background: var(--gold-light);
+    border: 1px solid var(--gold-border);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  .rc-val {
+    background: rgba(29, 56, 40, 0.45);
+    border: 1px solid rgba(99, 137, 104, 0.1);
+    border-left: none;
+    padding: 12px 8px;
+    text-align: center;
+    transition: background 0.2s;
+  }
+  .rc-val .amount {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--cream);
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rc-val .gain {
+    font-size: 0.6rem;
+    font-weight: 500;
+    color: var(--sage);
+    display: block;
+    margin-top: 2px;
+  }
+  .rc-val .gain.positive { color: #7fc987; }
+
+  /* highlight best */
+  .rc-val.best-in-row {
+    background: rgba(200,181,96,0.1);
+    border-color: rgba(200,181,96,0.25);
+  }
+  .rc-val.best-in-row .amount { color: var(--gold); }
+
+  /* ── CUSTOM PERIOD ── */
+  .custom-period-row {
+    display: grid;
+    grid-template-columns: 1.8fr repeat(6, 1fr);
+    gap: 0;
+    margin-top: 4px;
+    border-top: 2px solid rgba(200,181,96,0.3);
+    position: relative;
+  }
+  .custom-period-row .rc-label {
+    background: rgba(200,181,96,0.08);
+    border-color: rgba(200,181,96,0.2);
+  }
+  .custom-period-row .rc-val {
+    background: rgba(200,181,96,0.05);
+    border-color: rgba(200,181,96,0.15);
+  }
+  .custom-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .custom-input-wrap input {
+    width: 54px;
+    background: rgba(29,56,40,0.9);
+    border: 1.5px solid var(--gold-border);
+    border-radius: 6px;
+    padding: 4px 6px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--gold);
+    text-align: center;
+    outline: none;
+    -moz-appearance: textfield;
+  }
+  .custom-input-wrap input::-webkit-outer-spin-button,
+  .custom-input-wrap input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .custom-input-wrap input:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(200,181,96,0.2); }
+  .custom-input-wrap span { font-size: 0.7rem; color: var(--sage); }
+
+  /* ── IR TABLE ── */
+  .ir-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.75rem;
+  }
+  .ir-table th {
+    background: rgba(29,56,40,0.9);
+    color: var(--gold);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 0.62rem;
+    border-bottom: 2px solid rgba(200,181,96,0.3);
+  }
+  .ir-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(99,137,104,0.1);
+    color: var(--cream);
+    font-weight: 500;
+  }
+  .ir-table tr:last-child td { border-bottom: none; }
+  .ir-table tr:nth-child(even) td { background: rgba(53,94,59,0.1); }
+  .ir-table .aliq { color: #f87c6f; font-weight: 700; }
+  .ir-table .isento { color: #7fc987; font-weight: 700; }
+
+  /* ── HOW TO USE ── */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 4px;
+  }
+  @media (max-width: 700px) { .steps { grid-template-columns: 1fr 1fr; } }
+
+  .step {
+    background: rgba(29,56,40,0.5);
+    border: 1px solid rgba(99,137,104,0.2);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), #a8942e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--dark-green);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step p { font-size: 0.72rem; color: var(--cream); line-height: 1.5; font-weight: 400; }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: 50px;
+    border-top: 1px solid rgba(99,137,104,0.2);
+    padding: 24px 40px;
+    text-align: center;
+  }
+  .footer p {
+    font-size: 0.62rem;
+    color: var(--sage);
+    line-height: 1.7;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .footer .warning {
+    color: rgba(200,181,96,0.6);
+    margin-bottom: 6px;
+  }
+
+  /* ── CALCULATE BUTTON ── */
+  .calc-btn {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 14px 24px;
+    background: linear-gradient(135deg, var(--gold) 0%, #a8942e 100%);
+    border: none;
+    border-radius: 8px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dark-green);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    box-shadow: 0 4px 16px rgba(200,181,96,0.25);
+  }
+  .calc-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(200,181,96,0.35); }
+  .calc-btn:active { transform: translateY(0); }
+
+  /* ── ANIMATE ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card { animation: fadeUp 0.4s ease both; }
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.12s; }
+  .card:nth-child(3) { animation-delay: 0.18s; }
+  .card:nth-child(4) { animation-delay: 0.24s; }
+  .card:nth-child(5) { animation-delay: 0.30s; }
+
+  /* number update flash */
+  @keyframes flashGold {
+    0%   { color: var(--gold); }
+    100% { color: var(--cream); }
+  }
+  .updated { animation: flashGold 0.8s ease; }
+
+  /* responsive table scroll */
+  .table-scroll { overflow-x: auto; }
+  .product-grid, .results-grid-wrap { min-width: 700px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo-area">
+    <!-- Logo APARD em SVG vetorial (baseado na identidade visual oficial) -->
+    <svg class="logo-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Shield outline -->
+      <path d="M100 12 L168 42 L168 110 Q168 158 100 188 Q32 158 32 110 L32 42 Z"
+            fill="none" stroke="#638968" stroke-width="6" stroke-linejoin="round"/>
+      <!-- Bar chart inside A legs -->
+      <rect x="72" y="130" width="12" height="26" rx="2" fill="#355E3B" opacity="0.8"/>
+      <rect x="90" y="118" width="12" height="38" rx="2" fill="#355E3B" opacity="0.9"/>
+      <rect x="108" y="106" width="12" height="50" rx="2" fill="#1D3828"/>
+      <!-- Arrow diagonal -->
+      <line x1="58" y1="148" x2="148" y2="62" stroke="#C8B560" stroke-width="5" stroke-linecap="round"/>
+      <polygon points="148,62 136,58 142,72" fill="#C8B560"/>
+      <!-- Letter A -->
+      <path d="M68 155 L100 55 L132 155" stroke="#1D3828" stroke-width="18" stroke-linejoin="round" fill="none" stroke-linecap="round"/>
+      <line x1="80" y1="125" x2="120" y2="125" stroke="#1D3828" stroke-width="14" stroke-linecap="round"/>
+      <path d="M68 155 L100 55 L132 155" stroke="#638968" stroke-width="6" stroke-linejoin="round" fill="none" stroke-linecap="round"/>
+      <line x1="80" y1="125" x2="120" y2="125" stroke="#638968" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <div class="logo-text">
+      <h1>APARD</h1>
+      <p>Cuidar do que sustenta</p>
+    </div>
+  </div>
+  <div class="header-badge">Simulador · Renda Fixa</div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <span class="hero-label">Ferramenta Educacional</span>
+  <h2>Simulador de <span>Renda Fixa</span></h2>
+  <p>Descubra o potencial do seu patrimônio nos principais ativos de renda fixa do mercado brasileiro</p>
+</div>
+
+<div class="container">
+
+  <!-- COMO USAR -->
+  <div class="card">
+    <div class="card-title">Como usar este simulador</div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><p>Informe o <strong>valor inicial</strong> disponível para investir e o <strong>aporte mensal</strong> desejado.</p></div>
+      <div class="step"><div class="step-num">2</div><p>Verifique o <strong>CDI</strong> e o <strong>IPCA</strong> atuais — atualize se necessário. Campos dourados são editáveis.</p></div>
+      <div class="step"><div class="step-num">3</div><p>Personalize o <strong>% do CDI</strong>, os spreads do Tesouro e a taxa do Pré-Fixado na seção de configuração.</p></div>
+      <div class="step"><div class="step-num">4</div><p>Os resultados aparecem automaticamente para <strong>1, 2, 5 e 10 anos</strong>.</p></div>
+      <div class="step"><div class="step-num">5</div><p>Defina também um <strong>prazo personalizado</strong> para projeções específicas.</p></div>
+      <div class="step"><div class="step-num">6</div><p>O <strong>IR já está descontado</strong> nos cálculos (exceto Poupança, que é isenta).</p></div>
+    </div>
+  </div>
+
+  <!-- PARÂMETROS -->
+  <div class="card">
+    <div class="card-title">Parâmetros do Investimento</div>
+    <div class="grid-2">
+      <div>
+        <div class="grid-2" style="gap:16px">
+          <div class="field">
+            <label>Valor Inicial (R$)</label>
+            <div class="input-wrap">
+              <span class="input-prefix">R$</span>
+              <input type="number" id="valorInicial" value="20000" min="0" step="100">
+            </div>
+          </div>
+          <div class="field">
+            <label>Aporte Mensal (R$)</label>
+            <div class="input-wrap">
+              <span class="input-prefix">R$</span>
+              <input type="number" id="aportesMensal" value="1000" min="0" step="100">
+            </div>
+            <p class="hint">Use R$ 0 para investimento único</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="grid-2" style="gap:16px">
+          <div class="field">
+            <label>CDI Atual (% a.a.)</label>
+            <div class="input-wrap">
+              <input type="number" id="cdiAtual" value="14.9" min="0" step="0.01" style="padding-left:12px">
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>IPCA 12 meses (%)</label>
+            <div class="input-wrap">
+              <input type="number" id="ipcaAtual" value="3.81" min="0" step="0.01" style="padding-left:12px">
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIGURAÇÃO DOS PRODUTOS -->
+  <div class="card">
+    <div class="card-title">Configuração dos Produtos</div>
+    <p style="font-size:0.67rem;color:var(--sage);margin-bottom:16px;">Clique no nome de cada indicador para buscar a taxa atualizada. Altere os campos dourados para uma simulação personalizada.</p>
+    <div class="table-scroll">
+      <div class="product-grid" id="productGrid">
+        <!-- Header row -->
+        <div class="pg-header">Produto / Parâmetro</div>
+        <div class="pg-header gold-accent">100% CDI</div>
+        <div class="pg-header gold-accent">X% CDI</div>
+        <div class="pg-header gold-accent">Tesouro Selic</div>
+        <div class="pg-header gold-accent">Tesouro IPCA+</div>
+        <div class="pg-header gold-accent">Pré-Fixado</div>
+        <div class="pg-header gold-accent">Poupança</div>
+
+        <!-- Config row -->
+        <div class="pg-row-label">Taxa / Configuração</div>
+        <div class="pg-cell">≡ CDI atual</div>
+        <div class="pg-cell editable">
+          <input class="pg-input" type="number" id="xCdi" value="108" min="0" step="0.1" title="% do CDI">
+          <span style="font-size:0.6rem;color:var(--sage);margin-left:3px">%</span>
+        </div>
+        <div class="pg-cell editable">
+          <input class="pg-input" type="number" id="tesSeliSpread" value="0.0972" min="0" step="0.0001" title="Spread Tesouro Selic">
+        </div>
+        <div class="pg-cell editable">
+          <input class="pg-input" type="number" id="tesIPCASpread" value="7.67" min="0" step="0.01" title="Spread IPCA+">
+          <span style="font-size:0.6rem;color:var(--sage);margin-left:3px">%</span>
+        </div>
+        <div class="pg-cell editable">
+          <input class="pg-input" type="number" id="preFixadoTaxa" value="13.78" min="0" step="0.01" title="Taxa Pré-Fixado">
+          <span style="font-size:0.6rem;color:var(--sage);margin-left:3px">%</span>
+        </div>
+        <div class="pg-cell auto-val" id="poupancaConfig">70% da Selic</div>
+
+        <!-- Taxa anual row -->
+        <div class="pg-row-label">Taxa Anual Equivalente</div>
+        <div class="pg-cell auto-val" id="ta100cdi">—</div>
+        <div class="pg-cell auto-val" id="taXcdi">—</div>
+        <div class="pg-cell auto-val" id="taTeSelic">—</div>
+        <div class="pg-cell auto-val" id="taTIPCA">—</div>
+        <div class="pg-cell auto-val" id="taPre">—</div>
+        <div class="pg-cell auto-val" id="taPoupanca">—</div>
+
+        <!-- Taxa mensal row -->
+        <div class="pg-row-label last">Taxa Mensal Equivalente</div>
+        <div class="pg-cell auto-val last" id="tm100cdi">—</div>
+        <div class="pg-cell auto-val last" id="tmXcdi">—</div>
+        <div class="pg-cell auto-val last" id="tmTeSelic">—</div>
+        <div class="pg-cell auto-val last" id="tmTIPCA">—</div>
+        <div class="pg-cell auto-val last" id="tmPre">—</div>
+        <div class="pg-cell auto-val last" id="tmPoupanca">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTADOS -->
+  <div class="card results-section">
+    <div class="card-title">Resultados Projetados <span style="font-weight:400;color:var(--sage);font-size:0.65rem;letter-spacing:0.05em;text-transform:none;margin-left:6px">(Imposto de Renda já descontado automaticamente)</span></div>
+
+    <div class="table-scroll">
+      <div class="results-grid-wrap">
+
+        <!-- column headers -->
+        <div class="results-header-row">
+          <div class="rh-cell">Período</div>
+          <div class="rh-cell gold">100% CDI</div>
+          <div class="rh-cell gold">X% CDI</div>
+          <div class="rh-cell gold">Tes. Selic</div>
+          <div class="rh-cell gold">IPCA+</div>
+          <div class="rh-cell gold">Pré-Fixado</div>
+          <div class="rh-cell gold">Poupança</div>
+        </div>
+
+        <!-- IR note row -->
+        <div class="results-header-row" style="margin-bottom:6px">
+          <div class="rh-cell" style="font-size:0.58rem;color:var(--sage)"></div>
+          <div class="rh-cell" style="font-size:0.58rem;color:var(--sage)">IR variável</div>
+          <div class="rh-cell" style="font-size:0.58rem;color:var(--sage)">IR variável</div>
+          <div class="rh-cell" style="font-size:0.58rem;color:var(--sage)">IR variável</div>
+          <div class="rh-cell" style="font-size:0.58rem;color:var(--sage)">IR variável</div>
+          <div class="rh-cell" style="font-size:0.58rem;color:var(--sage)">IR variável</div>
+          <div class="rh-cell" style="font-size:0.58rem;color:#7fc987">Isenta</div>
+        </div>
+
+        <!-- 1 year -->
+        <div class="result-row" id="row1">
+          <div class="rc-label"><span class="yr-badge">1 ANO</span> Em 1 ano terei</div>
+          <div class="rc-val" id="r1_cdi100"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r1_xcdi"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r1_selic"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r1_ipca"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r1_pre"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r1_poup"><span class="amount">—</span><span class="gain">—</span></div>
+        </div>
+        <!-- 2 years -->
+        <div class="result-row" id="row2">
+          <div class="rc-label"><span class="yr-badge">2 ANOS</span> Em 2 anos terei</div>
+          <div class="rc-val" id="r2_cdi100"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r2_xcdi"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r2_selic"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r2_ipca"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r2_pre"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r2_poup"><span class="amount">—</span><span class="gain">—</span></div>
+        </div>
+        <!-- 5 years -->
+        <div class="result-row" id="row5">
+          <div class="rc-label"><span class="yr-badge">5 ANOS</span> Em 5 anos terei</div>
+          <div class="rc-val" id="r5_cdi100"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r5_xcdi"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r5_selic"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r5_ipca"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r5_pre"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r5_poup"><span class="amount">—</span><span class="gain">—</span></div>
+        </div>
+        <!-- 10 years -->
+        <div class="result-row" id="row10">
+          <div class="rc-label"><span class="yr-badge">10 ANOS</span> Em 10 anos terei</div>
+          <div class="rc-val" id="r10_cdi100"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r10_xcdi"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r10_selic"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r10_ipca"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r10_pre"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="r10_poup"><span class="amount">—</span><span class="gain">—</span></div>
+        </div>
+
+        <!-- CUSTOM PERIOD -->
+        <div class="custom-period-row" id="rowCustom">
+          <div class="rc-label">
+            <div class="custom-input-wrap">
+              <span class="yr-badge" style="background:rgba(200,181,96,0.2)">CUSTOM</span>
+              <input type="number" id="customYears" value="20" min="1" max="50" step="1">
+              <span>anos</span>
+            </div>
+          </div>
+          <div class="rc-val" id="rc_cdi100"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="rc_xcdi"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="rc_selic"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="rc_ipca"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="rc_pre"><span class="amount">—</span><span class="gain">—</span></div>
+          <div class="rc-val" id="rc_poup"><span class="amount">—</span><span class="gain">—</span></div>
+        </div>
+
+      </div><!-- results-grid-wrap -->
+    </div>
+  </div>
+
+  <!-- TABELA IR -->
+  <div class="card">
+    <div class="card-title">Tabela Regressiva de IR — Renda Fixa</div>
+    <table class="ir-table">
+      <thead>
+        <tr>
+          <th>Prazo do Investimento</th>
+          <th>Alíquota IR</th>
+          <th>Fator Retido (sobre o rendimento)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Até 6 meses</td><td class="aliq">22,5%</td><td>77,5%</td></tr>
+        <tr><td>6 a 12 meses</td><td class="aliq">20,0%</td><td>80,0%</td></tr>
+        <tr><td>12 a 24 meses (1 a 2 anos)</td><td class="aliq">17,5%</td><td>82,5%</td></tr>
+        <tr><td>Acima de 24 meses (2+ anos)</td><td class="aliq">15,0%</td><td>85,0%</td></tr>
+        <tr><td>Poupança</td><td class="isento">Isenta de IR</td><td>100%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div><!-- container -->
+
+<footer class="footer">
+  <p class="warning">⚠ Simulação com fins educativos e informativos. Rentabilidade passada não garante resultados futuros.</p>
+  <p>IR de 17,5% para o 1º ano · IR de 15% para 2+ anos · Poupança: isenta de IR · IR incide apenas sobre o rendimento, não sobre o capital investido</p>
+  <p style="margin-top:8px;color:rgba(99,137,104,0.7)">APARD Capital — Assessoria e Consultoria de Investimentos · Maringá, PR · apardcapital.com.br</p>
+</footer>
+
+<script>
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+const fmt = n => 'R$ ' + n.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+const pct = n => (n*100).toLocaleString('pt-BR',{minimumFractionDigits:4,maximumFractionDigits:4}) + '%';
+const pctShort = n => (n*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) + '%';
+
+// annual → monthly equivalent
+const toMonthly = r => Math.pow(1 + r, 1/12) - 1;
+
+// IR factor based on years
+function irFactor(years) {
+  if (years <= 0.5) return 0.775;
+  if (years <= 1)   return 0.80;
+  if (years <= 2)   return 0.825;
+  return 0.85;
+}
+
+// Future value with monthly compounding + monthly contributions
+// FV = PV*(1+rm)^n + PMT * ((1+rm)^n - 1) / rm
+function futureValue(pv, pmt, rm, months) {
+  if (rm === 0) return pv + pmt * months;
+  const comp = Math.pow(1 + rm, months);
+  return pv * comp + pmt * (comp - 1) / rm;
+}
+
+// FV after IR on gains only
+function fvAfterIR(pv, pmt, rm, years) {
+  const months = Math.round(years * 12);
+  const gross = futureValue(pv, pmt, rm, months);
+  const totalInvested = pv + pmt * months;
+  const gain = Math.max(0, gross - totalInvested);
+  const factor = irFactor(years);
+  return totalInvested + gain * factor;
+}
+
+// ── MAIN CALCULATION ─────────────────────────────────────────────────────────
+function calculate() {
+  const PV  = parseFloat(document.getElementById('valorInicial').value) || 0;
+  const PMT = parseFloat(document.getElementById('aportesMensal').value) || 0;
+  const CDI = parseFloat(document.getElementById('cdiAtual').value) / 100 || 0.149;
+  const IPCA= parseFloat(document.getElementById('ipcaAtual').value) / 100 || 0.0381;
+
+  const xCdiPct    = parseFloat(document.getElementById('xCdi').value) / 100 || 1.08;
+  const seliSpread = parseFloat(document.getElementById('tesSeliSpread').value) || 0.0972;
+  const ipcaSpread = parseFloat(document.getElementById('tesIPCASpread').value) / 100 || 0.0767;
+  const preTaxa    = parseFloat(document.getElementById('preFixadoTaxa').value) / 100 || 0.1378;
+
+  // Annual rates
+  const r100cdi  = CDI;
+  const rXcdi    = CDI * xCdiPct;
+  const rSelic   = CDI + seliSpread / 100;  // Tesouro Selic: CDI + small spread (e.g. 0.0972%)
+  // Actually from the spreadsheet: Tesouro Selic taxa anual = 0.150117 when CDI=14.9%
+  // The spread stored is 0.0972 which seems like percentage points above Selic (i.e. +0.0972%)
+  const rSelicAnn = CDI + seliSpread / 100;
+  const rIPCA    = (1 + IPCA) * (1 + ipcaSpread) - 1;  // IPCA + spread
+  const rPre     = preTaxa;
+  // Poupança: 70% da Selic (meta Selic ≈ CDI)
+  const rPoupanca = CDI * 0.70;
+
+  // Display rates
+  const rates = [r100cdi, rXcdi, rSelicAnn, rIPCA, rPre, rPoupanca];
+  const ids   = ['100cdi','Xcdi','TeSelic','TIPCA','Pre','Poupanca'];
+  rates.forEach((r, i) => {
+    const ta = document.getElementById('ta'+ids[i]);
+    const tm = document.getElementById('tm'+ids[i]);
+    if(ta) { ta.textContent = pctShort(r); }
+    if(tm) { tm.textContent = pctShort(toMonthly(r)); }
+  });
+
+  // Poupança config label
+  document.getElementById('poupancaConfig').textContent = pctShort(rPoupanca) + ' a.a.';
+
+  // Periods
+  const periods = [
+    { years: 1,  rowIds: ['r1_cdi100','r1_xcdi','r1_selic','r1_ipca','r1_pre','r1_poup'] },
+    { years: 2,  rowIds: ['r2_cdi100','r2_xcdi','r2_selic','r2_ipca','r2_pre','r2_poup'] },
+    { years: 5,  rowIds: ['r5_cdi100','r5_xcdi','r5_selic','r5_ipca','r5_pre','r5_poup'] },
+    { years: 10, rowIds: ['r10_cdi100','r10_xcdi','r10_selic','r10_ipca','r10_pre','r10_poup'] },
+  ];
+  const customYears = parseFloat(document.getElementById('customYears').value) || 20;
+  periods.push({ years: customYears, rowIds: ['rc_cdi100','rc_xcdi','rc_selic','rc_ipca','rc_pre','rc_poup'], isCustom: true });
+
+  const totalInvestedBase = y => PV + PMT * Math.round(y * 12);
+
+  periods.forEach(period => {
+    const { years, rowIds } = period;
+    const ratesArr = [r100cdi, rXcdi, rSelicAnn, rIPCA, rPre, rPoupanca];
+    const isExempt = [false, false, false, false, false, true]; // poupança isenta
+
+    const values = ratesArr.map((r, i) => {
+      const rm = toMonthly(r);
+      if (isExempt[i]) {
+        // Poupança: no IR
+        return futureValue(PV, PMT, rm, Math.round(years * 12));
+      } else {
+        return fvAfterIR(PV, PMT, rm, years);
+      }
+    });
+
+    const maxVal = Math.max(...values);
+    const totalInv = totalInvestedBase(years);
+
+    values.forEach((val, i) => {
+      const el = document.getElementById(rowIds[i]);
+      if (!el) return;
+      const gainAbs = val - totalInv;
+      const gainPct = totalInv > 0 ? (gainAbs / totalInv * 100) : 0;
+      el.querySelector('.amount').textContent = fmt(val);
+      el.querySelector('.gain').textContent = '+' + gainAbs.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0}) +
+        ' (' + gainPct.toFixed(1) + '%)';
+      el.querySelector('.gain').className = 'gain positive';
+      // highlight best
+      el.classList.toggle('best-in-row', val === maxVal);
+      // flash animation
+      el.querySelector('.amount').classList.remove('updated');
+      void el.querySelector('.amount').offsetWidth;
+      el.querySelector('.amount').classList.add('updated');
+    });
+  });
+}
+
+// ── EVENT LISTENERS ──────────────────────────────────────────────────────────
+const allInputs = document.querySelectorAll('input[type="number"]');
+allInputs.forEach(inp => inp.addEventListener('input', calculate));
+
+// init
+calculate();
+</script>
+</body>
+</html>
